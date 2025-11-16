@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AeroLaughs – Ultimate Aerospace Comedy Site</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0b0f1c;
+        color: #fff;
+        text-align: center;
+        padding: 20px;
+    }
+
+    h1 { color: #ff9d28; }
+
+    .button {
+        background: #ff6b00;
+        padding: 12px 22px;
+        margin: 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-block;
+        color: #fff;
+        font-weight: bold;
+        font-size: 16px;
+        border: none;
+    }
+
+    /* Rocket sprite */
+    #rocket {
+        width: 140px;
+        margin-top: 20px;
+        transition: 0.3s ease;
+        position: relative;
+    }
+
+    /* Smoke */
+    #smoke {
+        width: 20px;
+        height: 20px;
+        background: rgba(255,255,255,0.7);
+        border-radius: 50%;
+        position: absolute;
+        bottom: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+    }
+
+    /* Smoke animation */
+    .smoke-pop {
+        animation: smokePop 0.8s ease-out;
+    }
+    @keyframes smokePop {
+        0% { opacity: 1; transform: translate(-50%, 20px) scale(0.3); }
+        100% { opacity: 0; transform: translate(-50%, -40px) scale(1.5); }
+    }
+
+    /* Rocket funny animations */
+    .shake { animation: shake 0.4s infinite; }
+    @keyframes shake { 
+        0%{transform:translateX(0);} 
+        25%{transform:translateX(-10px);} 
+        50%{transform:translateX(10px);} 
+        100%{transform:translateX(0);} 
+    }
+
+    .spin { animation: spin 1s linear; }
+    @keyframes spin { from{rotate(0);} to{rotate(360deg);} }
+
+    .jump { animation: jump 0.6s ease-out; }
+    @keyframes jump { 
+        0%{transform:translateY(0);} 
+        40%{transform:translateY(-60px);} 
+        100%{transform:translateY(0);} 
+    }
+
+    .grow { animation: grow 0.4s ease-out; }
+    @keyframes grow { 
+        from{transform:scale(1);} 
+        to{transform:scale(1.3);} 
+    }
+
+    /* Rocket launch upward */
+    .launch {
+        animation: launch 3s ease-in forwards;
+    }
+    @keyframes launch {
+        0% { transform: translateY(0); }
+        60% { transform: translateY(-300px); }
+        100% { transform: translateY(-900px); opacity: 0; }
+    }
+
+    /* Confetti explosion */
+    .confetti {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: yellow;
+        animation: confetti 1.3s ease-out forwards;
+    }
+    @keyframes confetti {
+        to { 
+            transform: translate(
+                calc(-120px + 240px * var(--rx)),
+                calc(120px * var(--ry))
+            ) rotate(720deg);
+            opacity: 0;
+        }
+    }
+
+    /* Sections */
+    .section { 
+        border: 1px solid #333; 
+        padding: 15px; 
+        margin: 25px 0; 
+        border-radius: 10px; 
+        background: rgba(255,255,255,0.05);
+    }
+
+</style>
+</head>
+<body>
+
+<h1>🚀 AeroLaughs – Ultimate Aerospace Engineer Comedy Hub</h1>
+
+<!-- ROCKET + SMOKE -->
+<div style="position:relative; display:inline-block;">
+    <img id="rocket" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Rocket_icon.svg/512px-Rocket_icon.svg.png">
+    <div id="smoke"></div>
+</div>
+
+<!-- ========== MEME GENERATOR ========== -->
+<div class="section">
+<h2>😂 Random Aerospace Meme</h2>
+<button class="button" onclick="showMeme()">Generate Meme</button>
+<p id="memeBox"></p>
+</div>
+
+<!-- ========== JOKES ========== -->
+<div class="section">
+<h2>🧠 Joke / Riddle Generator</h2>
+<button class="button" onclick="showJoke()">Tell Me One</button>
+<p id="jokeBox"></p>
+</div>
+
+<!-- ========== BOOST MINI GAME ========== -->
+<div class="section">
+<h2>🎮 Mini-Game: Boost The Rocket!</h2>
+<button class="button" onclick="boost()">BOOST!</button>
+<p>Boost Power: <span id="boostScore">0</span></p>
+</div>
+
+<!-- ========== ROAST ME MODE ========== -->
+<div class="section">
+<h2>🔥 Roast Me (Aerospace Edition)</h2>
+<button class="button" onclick="roast()">Roast Me</button>
+<p id="roastBox"></p>
+</div>
+
+<!-- ========== QUIZ GAME ========== -->
+<div class="section">
+<h2>📝 Aerospace Quiz (Funny Edition)</h2>
+<p id="quizQ">Click to start!</p>
+<button class="button" onclick="newQuiz()">New Question</button>
+<p id="quizResult"></p>
+</div>
+
+<!-- ========== RANDOM AIRCRAFT GENERATOR ========== -->
+<div class="section">
+<h2>✈️ Random Aircraft Generator</h2>
+<button class="button" onclick="genAircraft()">Generate Aircraft</button>
+<p id="aircraftBox"></p>
+</div>
+
+<!-- ========== ROCKET LAUNCH BUTTON ========== -->
+<div class="section">
+<h2>🚀 Rocket Launch</h2>
+<button class="button" onclick="launchRocket()">LAUNCH!</button>
+<p id="launchStatus"></p>
+</div>
+
+<script>
+
+const rocket = document.getElementById("rocket");
+const smoke = document.getElementById("smoke");
+
+/* ---------------- MEMES ---------------- */
+const memes = [
+    "NASA: 'It's not rocket science.' Aerospace engineers: 👁️👄👁️",
+    "Your GPA can't stall but your aircraft can.",
+    "Your simulation works perfectly — until you press run.",
+    "Aerodynamics: Because air refuses to go where it is told.",
+    "Lift is life. Drag is depression.",
+    "My project is stable. Emotionally? No. ",
+    "Your GPA is experiencing negative lift.",
+];
+
+/* ---------------- JOKES ---------------- */
+const jokes = [
+    "Why did the jet go to school? To improve its thrust-to-weight ratio.",
+    "Riddle: What flies but never lands? → Your motivation during finals.",
+    "Why did the wing break up with the fuselage? It needed some space.",
+    "What’s a rocket’s favorite meal? Launch-ables.",
+    "My love life is like a turbofan: no combustion.",
+    "CFD= Can't Find Data",
+    "Why did the airplane get an A? It passed its final approach.",
+
+];
+
+/* ---------------- ROASTS ---------------- */
+const roasts = [
+    "You have more incomplete projects than the ISS has solar panels.",
+    "Your thrust-to-brain ratio is dangerously low.",
+    "You use Ctrl+Z more than actual engineering skills.",
+    "Your CFD simulation is just a fancy way to generate disappointment.",
+    "You treat sleep like air resistance: unnecessary.",
+    "Your coding errors have achieved escape velocity.",
+];
+
+/* ---------------- AIRCRAFTS ---------------- */
+const aircrafts = [
+    "Boeing 747 carrying emotional baggage.",
+    "F-16 Fighting Falcon but it's fighting your GPA.",
+    "Cessna 172 with student pilot energy.",
+    "SR-71 Blackbird (faster than your deadlines).",
+    "A paper airplane that performs better than your design."
+];
+
+/* ---------------- QUIZ ---------------- */
+const quizQ = document.getElementById("quizQ");
+const quizResult = document.getElementById("quizResult");
+
+const questions = [
+    { q: "What is lift?", a: "The opposite of your grades falling." },
+    { q: "What does CFD stand for?", a: "Can't Fix Data." },
+    { q: "What is thrust?", a: "What pushes you out of bed during exams." },
+    { q: "What is drag?", a: "You, during group projects." }
+];
+
+/* ---------------- FUNCTIONS ---------------- */
+
+function showMeme() {
+    memeBox.innerText = memes[Math.random() * memes.length | 0];
+}
+
+function showJoke() {
+    jokeBox.innerText = jokes[Math.random() * jokes.length | 0];
+}
+
+let score = 0;
+const anims = ["shake", "spin", "jump", "grow"];
+
+function boost() {
+    score++;
+    boostScore.innerText = score;
+
+    let anim = anims[Math.floor(Math.random() * anims.length)];
+    rocket.classList.add(anim);
+    smoke.classList.add("smoke-pop");
+
+    setTimeout(() => {
+        rocket.classList.remove(anim);
+    }, 600);
+    setTimeout(() => {
+        smoke.classList.remove("smoke-pop");
+    }, 800);
+}
+
+function roast() {
+    roastBox.innerText = roasts[Math.random() * roasts.length | 0];
+}
+
+function genAircraft() {
+    aircraftBox.innerText = aircrafts[Math.random() * aircrafts.length | 0];
+}
+
+function newQuiz() {
+    let q = questions[Math.random() * questions.length | 0];
+    quizQ.innerText = q.q;
+    quizResult.innerText = "Answer: " + q.a;
+}
+
+/* ---------------- ROCKET LAUNCH ---------------- */
+
+function launchRocket() {
+    rocket.classList.add("launch");
+    launchStatus.innerText = "Rocket launching...🔥";
+
+    setTimeout(confettiExplosion, 1800);
+}
+
+/* ---------------- CONFETTI ---------------- */
+
+function confettiExplosion() {
+    superStatus.innerText = "💥 Exploded into confetti (100% expected)"; 
+    for (let i = 0; i < 35; i++) {
+        let c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = (rocket.offsetLeft + 60) + "px";
+        c.style.top = (rocket.offsetTop) + "px";
+
+        c.style.setProperty("--rx", Math.random());
+        c.style.setProperty("--ry", Math.random() * 2 - 0.2);
+
+        document.body.appendChild(c);
+
+        setTimeout(() => c.remove(), 1500);
+    }
+
+}
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
